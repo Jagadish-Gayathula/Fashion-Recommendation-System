@@ -1,0 +1,43 @@
+{% extends 'fashion_app/base.html' %}
+{% block title %}Wishlist – FashionAI{% endblock %}
+{% block content %}
+<div class="container">
+    <div style="padding:2rem 0 0;">
+        <p class="section-label">Saved Items</p>
+        <h1 class="section-title">My Wishlist</h1>
+    </div>
+
+    {% if wishlist_items %}
+    <div class="items-grid" style="padding-bottom:3rem;">
+        {% for wi in wishlist_items %}
+        <div class="item-card">
+            <div class="img-wrap">
+                <img src="{{ wi.item.get_image_url }}" alt="{{ wi.item.name }}" loading="lazy"
+                     onerror="this.src='https://via.placeholder.com/300x400/e8e8e8/6b6b6b?text={{ wi.item.name|urlencode }}'">
+                <div class="card-actions">
+                    <button class="action-btn active" onclick="toggleWishlist({{ wi.item.id }}, this)" title="Remove from Wishlist"><i class="fas fa-heart"></i></button>
+                    <button class="action-btn" onclick="addToCart({{ wi.item.id }})" title="Add to Cart"><i class="fas fa-shopping-bag"></i></button>
+                </div>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'item_detail' wi.item.id %}" class="item-name">{{ wi.item.name }}</a>
+                <div class="item-category">{{ wi.item.category.name }}</div>
+                <div class="item-price">₹{{ wi.item.price }}</div>
+                <div class="item-rating">
+                    {% for filled in item.get_star_range %}{% if filled %}★{% else %}☆{% endif %}{% endfor %}
+                </div>
+                <div style="font-size:0.75rem;color:var(--gray);margin-top:0.25rem;">Added {{ wi.added_at|date:"d M Y" }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:5rem 2rem;color:var(--gray);">
+        <i class="fas fa-heart" style="font-size:4rem;opacity:0.2;"></i>
+        <h2 style="font-family:var(--font-display);margin-top:1.5rem;color:var(--black);">No Saved Items</h2>
+        <p style="margin-top:1rem;">Heart items you love to save them here.</p>
+        <a href="{% url 'catalog' %}" class="btn btn-primary" style="margin-top:2rem;">Browse Catalog</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

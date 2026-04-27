@@ -1,0 +1,84 @@
+{% extends 'fashion_app/base.html' %}
+{% block title %}Setup Your Style – FashionAI{% endblock %}
+{% block extra_css %}
+.setup-wrap { max-width: 640px; margin: 4rem auto; padding: 0 2rem; }
+.setup-card { background: var(--surface); padding: 3rem; box-shadow: var(--shadow); }
+.setup-card h1 { font-family: var(--font-display); font-size: 2rem; margin-bottom: 0.5rem; }
+.setup-card > p { color: var(--gray); margin-bottom: 2.5rem; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form-group { margin-bottom: 1.5rem; }
+.form-group label { display:block; font-size:0.8rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--charcoal); margin-bottom:0.5rem; }
+.form-group select, .form-group input {
+    width:100%; padding:0.875rem 1rem; border:1.5px solid var(--light-gray);
+    background:var(--cream); font-family:var(--font-body); font-size:0.95rem;
+    transition: border-color 0.2s; appearance: none;
+}
+.form-group select:focus, .form-group input:focus { outline:none; border-color:var(--black); }
+.step-info { background: var(--black); color: var(--gold); padding: 1rem 1.5rem; margin-bottom: 2rem; font-size: 0.85rem; }
+{% endblock %}
+{% block content %}
+<div class="setup-wrap">
+    <div class="setup-card">
+        <p class="section-label">Step 2 of 2</p>
+        <h1>Tell Us Your Style</h1>
+        <p>Help our AI understand your fashion preferences for personalized recommendations.</p>
+        <div class="step-info">
+            <i class="fas fa-robot"></i> Your answers train the ML model to recommend items you'll love.
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select name="gender">
+                        <option value="">Prefer not to say</option>
+                        <option value="M" {% if profile.gender == 'M' %}selected{% endif %}>Male</option>
+                        <option value="F" {% if profile.gender == 'F' %}selected{% endif %}>Female</option>
+                        <option value="O" {% if profile.gender == 'O' %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" name="age" placeholder="Your age" min="10" max="100" value="{{ profile.age|default:'' }}">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Style Preference</label>
+                <select name="style_preference">
+                    <option value="">Select your style</option>
+                    {% for val, label in profile.STYLE_CHOICES %}
+                    <option value="{{ val }}" {% if profile.style_preference == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Preferred Colors</label>
+                <input type="text" name="preferred_colors" placeholder="e.g. black, navy, earth tones" value="{{ profile.preferred_colors }}">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Budget Min (₹)</label>
+                    <input type="number" name="budget_min" placeholder="500" value="{{ profile.budget_min }}">
+                </div>
+                <div class="form-group">
+                    <label>Budget Max (₹)</label>
+                    <input type="number" name="budget_max" placeholder="10000" value="{{ profile.budget_max }}">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Preferred Occasions</label>
+                <select name="preferred_occasions">
+                    <option value="casual">Casual</option>
+                    <option value="formal">Formal</option>
+                    <option value="sports">Sports / Active</option>
+                    <option value="party">Party / Events</option>
+                    <option value="work">Workwear</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center;">
+                <i class="fas fa-robot"></i> Generate My AI Picks
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

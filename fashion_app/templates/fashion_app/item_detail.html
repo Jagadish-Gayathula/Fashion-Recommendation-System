@@ -1,0 +1,134 @@
+{% extends 'fashion_app/base.html' %}
+{% block title %}{{ item.name }} – FashionAI{% endblock %}
+{% block extra_css %}
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; padding: 3rem 0; align-items: start; }
+.img-main { width: 100%; aspect-ratio: 3/4; object-fit: cover; background: var(--light-gray); }
+.detail-meta { font-size: 0.75rem; color: var(--gray); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.75rem; }
+.detail-name { font-family: var(--font-display); font-size: 2.25rem; line-height: 1.2; margin-bottom: 1rem; }
+.detail-price { font-size: 2rem; font-weight: 700; color: var(--black); margin-bottom: 1.5rem; }
+.detail-rating { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; }
+.stars { color: var(--gold); font-size: 1.1rem; }
+.detail-desc { color: var(--gray); line-height: 1.8; margin-bottom: 2rem; }
+.detail-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
+.tag { background: var(--cream); border: 1px solid var(--light-gray); padding: 0.3rem 0.75rem; font-size: 0.75rem; letter-spacing: 0.05em; }
+.detail-actions { display: flex; gap: 0.75rem; margin-bottom: 2rem; flex-wrap: wrap; }
+.detail-attrs { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; background: var(--cream); padding: 1.5rem; margin-bottom: 2rem; }
+.attr { display: flex; flex-direction: column; gap: 0.25rem; }
+.attr-label { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray); }
+.attr-val { font-size: 0.9rem; font-weight: 500; }
+@media (max-width: 768px) { .detail-grid { grid-template-columns: 1fr; gap: 2rem; } }
+{% endblock %}
+{% block content %}
+<div class="container">
+    <div style="padding:1.5rem 0 0;font-size:0.85rem;color:var(--gray);">
+        <a href="{% url 'home' %}" style="color:var(--gray);text-decoration:none;">Home</a> /
+        <a href="{% url 'catalog' %}" style="color:var(--gray);text-decoration:none;">Catalog</a> /
+        <span style="color:var(--black);">{{ item.name }}</span>
+    </div>
+
+    <div class="detail-grid">
+        <!-- IMAGE -->
+        <div>
+            <img class="img-main" src="{{ item.get_image_url }}" alt="{{ item.name }}"
+                 onerror="this.src='https://via.placeholder.com/600x800/e8e8e8/6b6b6b?text={{ item.name|urlencode }}'">
+        </div>
+
+        <!-- INFO -->
+        <div>
+            <div class="detail-meta">{{ item.category.name }} · {{ item.get_gender_display }} · {{ item.brand }}</div>
+            <h1 class="detail-name">{{ item.name }}</h1>
+            <div class="detail-price">₹{{ item.price }}</div>
+            <div class="detail-rating">
+                <span class="stars">
+                    {% for filled in item.get_star_range %}{% if filled %}★{% else %}☆{% endif %}{% endfor %}
+                </span>
+                <span style="font-size:0.875rem;color:var(--gray);">{{ item.rating }} ({{ item.rating_count }} reviews)</span>
+            </div>
+
+            <p class="detail-desc">{{ item.description }}</p>
+
+            <div class="detail-attrs">
+                <div class="attr"><span class="attr-label">Season</span><span class="attr-val">{{ item.get_season_display }}</span></div>
+                <div class="attr"><span class="attr-label">Occasion</span><span class="attr-val">{{ item.get_occasion_display }}</span></div>
+                <div class="attr"><span class="attr-label">Color</span><span class="attr-val">{{ item.color|capfirst }}</span></div>
+                <div class="attr"><span class="attr-label">In Stock</span><span class="attr-val">{{ item.stock }} units</span></div>
+            </div>
+
+            {% if item.tags %}
+            <div class="detail-tags">
+                {% for tag in item.get_tags_list %}
+                <span class="tag">#{{ tag }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if user.is_authenticated %}
+            <div class="detail-actions">
+                <button onclick="addToCart({{ item.id }})" class="btn btn-primary">
+                    <i class="fas fa-shopping-bag"></i> Add to Cart
+                </button>
+                <button onclick="toggleWishlist({{ item.id }}, this)" class="btn btn-outline {% if in_wishlist %}active{% endif %}" id="wishlist-btn">
+                    <i class="fas fa-heart"></i> {% if in_wishlist %}In Wishlist{% else %}Wishlist{% endif %}
+                </button>
+                <button onclick="toggleLike({{ item.id }}, this)" class="btn btn-outline" title="Like to improve recommendations">
+                    <i class="fas fa-thumbs-up"></i> Like
+                </button>
+            </div>
+            <div class="ml-badge" style="font-size:0.75rem;">
+                <i class="fas fa-robot"></i> Liking this item retrains your ML recommendations
+            </div>
+            {% else %}
+            <a href="{% url 'login' %}" class="btn btn-primary"><i class="fas fa-sign-in-alt"></i> Login to Shop</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- SIMILAR ITEMS -->
+    {% if similar_items %}
+    <section>
+        <p class="section-label">AI-Powered</p>
+        <h2 class="section-title">Similar Items</h2>
+        <div class="items-grid">
+            {% for sitem in similar_items %}
+            <div class="item-card">
+                <div class="img-wrap">
+                    <img src="{{ sitem.get_image_url }}" alt="{{ sitem.name }}" loading="lazy"
+                         onerror="this.src='https://via.placeholder.com/300x400/e8e8e8/6b6b6b?text={{ sitem.name|urlencode }}'">
+                    <div class="card-actions">
+                        <button class="action-btn" onclick="toggleWishlist({{ sitem.id }}, this)"><i class="fas fa-heart"></i></button>
+                        <button class="action-btn" onclick="addToCart({{ sitem.id }})"><i class="fas fa-shopping-bag"></i></button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'item_detail' sitem.id %}" class="item-name">{{ sitem.name }}</a>
+                    <div class="item-category">{{ sitem.category.name }}</div>
+                    <div class="item-price">₹{{ sitem.price }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+// Override wishlist toggle to update button text
+async function toggleWishlistDetail(itemId) {
+    const res = await fetch(`/api/wishlist/${itemId}/`, {
+        method: 'POST',
+        headers: {'X-CSRFToken': csrfToken}
+    });
+    const data = await res.json();
+    const btn = document.getElementById('wishlist-btn');
+    if (data.in_wishlist) {
+        btn.innerHTML = '<i class="fas fa-heart"></i> In Wishlist';
+        btn.classList.add('active');
+    } else {
+        btn.innerHTML = '<i class="fas fa-heart"></i> Wishlist';
+        btn.classList.remove('active');
+    }
+    showToast(data.in_wishlist ? 'Added to wishlist ♥' : 'Removed from wishlist');
+}
+</script>
+{% endblock %}

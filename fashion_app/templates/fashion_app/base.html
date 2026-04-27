@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FashionAI – Style Powered by ML{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --black: #0a0a0a;
+            --white: #fafafa;
+            --cream: #f5f0ea;
+            --gold: #c9a96e;
+            --gold-light: #e8d5b0;
+            --charcoal: #2c2c2c;
+            --gray: #6b6b6b;
+            --light-gray: #e8e8e8;
+            --surface: #ffffff;
+            --danger: #c0392b;
+            --success: #27ae60;
+            --font-display: 'Playfair Display', serif;
+            --font-body: 'DM Sans', sans-serif;
+            --shadow: 0 4px 24px rgba(0,0,0,0.08);
+            --shadow-hover: 0 8px 40px rgba(0,0,0,0.15);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--cream);
+            color: var(--charcoal);
+            min-height: 100vh;
+        }
+
+        /* ── NAV ── */
+        nav {
+            background: var(--black);
+            color: var(--white);
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.4);
+        }
+        .nav-brand {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            color: var(--gold);
+            text-decoration: none;
+            letter-spacing: 0.05em;
+        }
+        .nav-brand span {
+            color: var(--white);
+            font-size: 0.75rem;
+            font-family: var(--font-body);
+            font-weight: 300;
+            vertical-align: super;
+            margin-left: 4px;
+        }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            list-style: none;
+        }
+        .nav-links a {
+            color: rgba(255,255,255,0.75);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: var(--gold); }
+
+        /* ── MESSAGES ── */
+        .messages-container {
+            position: fixed;
+            top: 74px;
+            right: 1.5rem;
+            z-index: 9000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .message {
+            background: var(--black);
+            color: var(--white);
+            padding: 0.875rem 1.5rem;
+            border-left: 3px solid var(--gold);
+            font-size: 0.875rem;
+            animation: slideIn 0.3s ease;
+            max-width: 360px;
+            transition: opacity 0.5s;
+        }
+        .message.error   { border-color: var(--danger); }
+        .message.success { border-color: var(--success); }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to   { transform: translateX(0);    opacity: 1; }
+        }
+
+        /* ── TOAST ── */
+        #toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--black);
+            color: var(--white);
+            padding: 0.875rem 2rem;
+            font-size: 0.875rem;
+            border-left: 3px solid var(--gold);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 9999;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        #toast.error-toast { border-color: var(--danger); }
+
+        /* ── BUTTONS ── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.75rem;
+            font-family: var(--font-body);
+            font-size: 0.875rem;
+            font-weight: 600;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .btn-primary { background: var(--black); color: var(--white); }
+        .btn-primary:hover { background: var(--charcoal); transform: translateY(-1px); box-shadow: var(--shadow-hover); }
+        .btn-gold { background: var(--gold); color: var(--black); }
+        .btn-gold:hover { background: var(--gold-light); transform: translateY(-1px); }
+        .btn-outline { background: transparent; color: var(--black); border: 1.5px solid var(--black); }
+        .btn-outline:hover { background: var(--black); color: var(--white); }
+        .btn-sm { padding: 0.5rem 1rem; font-size: 0.75rem; }
+
+        /* ── SECTION LABELS ── */
+        .section-label {
+            font-family: var(--font-body);
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 0.75rem;
+        }
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            color: var(--black);
+            margin-bottom: 2rem;
+        }
+
+        /* ── ITEM CARDS ── */
+        .item-card {
+            background: var(--surface);
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
+        }
+        .item-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+        .item-card .img-wrap {
+            position: relative;
+            overflow: hidden;
+            padding-top: 125%;
+            background: var(--light-gray);
+        }
+        .item-card img {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .item-card:hover img { transform: scale(1.05); }
+
+        /* card hover action buttons */
+        .card-actions {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            opacity: 0;
+            transform: translateX(8px);
+            transition: all 0.25s;
+            z-index: 10;
+        }
+        .item-card:hover .card-actions { opacity: 1; transform: translateX(0); }
+
+        .action-btn {
+            width: 36px; height: 36px;
+            background: var(--white);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--charcoal);
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+        }
+        .action-btn:hover  { background: var(--black); color: var(--gold); }
+        .action-btn.active { background: var(--black); color: var(--gold); }
+
+        .item-card .card-body { padding: 1rem 0.875rem; }
+        .item-card .item-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--black);
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.25rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .item-card .item-name:hover { color: var(--gold); }
+        .item-card .item-category {
+            font-size: 0.72rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .item-card .item-price {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--black);
+            margin-top: 0.4rem;
+        }
+        .item-card .item-rating {
+            font-size: 0.78rem;
+            color: var(--gold);
+            margin-top: 0.2rem;
+            letter-spacing: 2px;
+        }
+        .item-card .item-rating .rating-count {
+            color: var(--gray);
+            letter-spacing: 0;
+            margin-left: 4px;
+            font-size: 0.72rem;
+        }
+
+        /* ── GRID ── */
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 1.25rem;
+        }
+
+        /* ── CONTAINER ── */
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 2rem; }
+        section { padding: 3rem 0; }
+
+        /* ── ML BADGE ── */
+        .ml-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(10,10,10,0.85);
+            color: var(--gold);
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+            backdrop-filter: blur(4px);
+        }
+
+        /* ── SCORE BAR ── */
+        .score-bar { height: 3px; background: var(--light-gray); border-radius: 2px; margin-top: 0.4rem; overflow: hidden; }
+        .score-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--black)); border-radius: 2px; }
+
+        /* ── FOOTER ── */
+        footer {
+            background: var(--black);
+            color: rgba(255,255,255,0.4);
+            text-align: center;
+            padding: 2rem;
+            font-size: 0.8rem;
+            margin-top: 4rem;
+        }
+        footer strong { color: var(--gold); }
+
+        {% block extra_css %}{% endblock %}
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="{% url 'home' %}" class="nav-brand">FashionAI<span>ML</span></a>
+    <ul class="nav-links">
+        <li><a href="{% url 'catalog' %}"><i class="fas fa-th-large"></i> Catalog</a></li>
+        {% if user.is_authenticated %}
+        <li><a href="{% url 'recommendations' %}"><i class="fas fa-robot"></i> AI Picks</a></li>
+        <li><a href="{% url 'wishlist' %}"><i class="fas fa-heart"></i> Wishlist</a></li>
+        <li><a href="{% url 'cart' %}"><i class="fas fa-shopping-bag"></i> Cart</a></li>
+        <li><a href="{% url 'profile' %}"><i class="fas fa-user"></i> {{ user.username }}</a></li>
+        <li><a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        {% else %}
+        <li><a href="{% url 'login' %}"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+        <li><a href="{% url 'register' %}" class="btn btn-gold btn-sm">Sign Up Free</a></li>
+        {% endif %}
+    </ul>
+</nav>
+
+{% if messages %}
+<div class="messages-container">
+    {% for msg in messages %}
+    <div class="message {{ msg.tags }}">{{ msg }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div id="toast"></div>
+
+{% block content %}{% endblock %}
+
+<footer>
+    <p>Powered by <strong>FashionAI</strong> — Content-Based · Collaborative Filtering · SVD · KMeans · Hybrid ML</p>
+    <p style="margin-top:0.4rem;">Built with Django + Scikit-Learn &nbsp;|&nbsp; © 2025 FashionAI</p>
+</footer>
+
+<script>
+// ── Global state ──────────────────────────────────────────
+const CSRF_TOKEN  = '{{ csrf_token }}';
+const IS_LOGGED_IN = {{ user.is_authenticated|yesno:"true,false" }};
+const LOGIN_URL   = '{% url "login" %}';
+
+// ── Toast helper ──────────────────────────────────────────
+let _toastTimer;
+function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.toggle('error-toast', isError);
+    t.classList.add('show');
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── Auth guard: redirect to login if not logged in ────────
+function requireAuth(action) {
+    if (!IS_LOGGED_IN) {
+        showToast('Please login to continue', true);
+        setTimeout(() => { window.location.href = LOGIN_URL; }, 1000);
+        return false;
+    }
+    return true;
+}
+
+// ── API helper ────────────────────────────────────────────
+async function callAPI(url) {
+    // Try POST first (with CSRF), fall back to GET if CSRF issues
+    let res;
+    try {
+        res = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': CSRF_TOKEN,
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin',
+        });
+    } catch(e) {
+        throw new Error('Network error');
+    }
+
+    // Handle login redirect (401 = our JSON response, 302/403 = Django redirect)
+    if (res.status === 401) {
+        const data = await res.json();
+        if (data.error === 'login_required') {
+            showToast('Please login to continue', true);
+            setTimeout(() => { window.location.href = LOGIN_URL + '?next=' + window.location.pathname; }, 1200);
+            return null;
+        }
+    }
+    if (res.status === 403) {
+        showToast('Session expired. Please refresh the page.', true);
+        return null;
+    }
+    if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+    }
+
+    // Check content-type before parsing JSON
+    const ct = res.headers.get('content-type') || '';
+    if (!ct.includes('application/json')) {
+        // Got HTML (redirect) — user not logged in
+        showToast('Please login to continue', true);
+        setTimeout(() => { window.location.href = LOGIN_URL; }, 1200);
+        return null;
+    }
+    return res.json();
+}
+
+// ── Wishlist toggle ───────────────────────────────────────
+async function toggleWishlist(itemId, btn) {
+    try {
+        const data = await callAPI(`/api/wishlist/${itemId}/`);
+        if (!data) return;
+        if (data.in_wishlist) {
+            btn.classList.add('active');
+            showToast('♥ Added to wishlist');
+        } else {
+            btn.classList.remove('active');
+            showToast('Removed from wishlist');
+        }
+    } catch(e) {
+        showToast('Error: ' + e.message, true);
+        console.error('Wishlist error:', e);
+    }
+}
+
+// ── Cart add ──────────────────────────────────────────────
+async function addToCart(itemId) {
+    try {
+        const data = await callAPI(`/api/cart/${itemId}/`);
+        if (!data) return;
+        if (data.success) showToast('✓ Added to cart!');
+    } catch(e) {
+        showToast('Error: ' + e.message, true);
+        console.error('Cart error:', e);
+    }
+}
+
+// ── Like toggle ───────────────────────────────────────────
+async function toggleLike(itemId, btn) {
+    try {
+        const data = await callAPI(`/api/like/${itemId}/`);
+        if (!data) return;
+        btn.classList.toggle('active', data.liked);
+        showToast(data.liked ? '👍 Liked! Refreshing your AI picks…' : 'Like removed');
+    } catch(e) {
+        showToast('Error: ' + e.message, true);
+        console.error('Like error:', e);
+    }
+}
+
+// ── Auto-dismiss django messages ──────────────────────────
+setTimeout(() => {
+    document.querySelectorAll('.message').forEach(m => m.style.opacity = '0');
+}, 4000);
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

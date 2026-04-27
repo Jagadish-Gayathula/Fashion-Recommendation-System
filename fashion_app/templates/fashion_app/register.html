@@ -1,0 +1,47 @@
+{% extends 'fashion_app/base.html' %}
+{% block title %}Register – FashionAI{% endblock %}
+{% block extra_css %}
+.auth-wrap { min-height: calc(100vh - 64px); display:flex; align-items:center; justify-content:center; padding: 2rem; }
+.auth-card { background: var(--surface); width: 100%; max-width: 440px; padding: 3rem; box-shadow: var(--shadow); }
+.auth-card h1 { font-family: var(--font-display); font-size: 2rem; margin-bottom: 0.5rem; }
+.auth-card p { color: var(--gray); font-size: 0.9rem; margin-bottom: 2rem; }
+.form-group { margin-bottom: 1.25rem; }
+.form-group label { display: block; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--charcoal); margin-bottom: 0.5rem; }
+.form-group input { width: 100%; padding: 0.875rem 1rem; border: 1.5px solid var(--light-gray); background: var(--cream); font-family: var(--font-body); font-size: 0.95rem; transition: border-color 0.2s; }
+.form-group input:focus { outline: none; border-color: var(--black); }
+.auth-footer { margin-top: 1.5rem; text-align: center; font-size: 0.875rem; color: var(--gray); }
+.auth-footer a { color: var(--black); font-weight: 600; }
+{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-card">
+        <p class="section-label">Join FashionAI</p>
+        <h1>Create Account</h1>
+        <p>Get personalized AI fashion recommendations</p>
+        {% if messages %}{% for m in messages %}<div class="message {{ m.tags }}" style="position:static;margin-bottom:1rem;max-width:100%;">{{ m }}</div>{% endfor %}{% endif %}
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" name="username" required autofocus placeholder="Choose a username">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" placeholder="your@email.com">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" required placeholder="Min. 6 characters">
+            </div>
+            <div class="form-group">
+                <label>Confirm Password</label>
+                <input type="password" name="confirm_password" required placeholder="Repeat password">
+            </div>
+            <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center;">Create Account <i class="fas fa-arrow-right"></i></button>
+        </form>
+        <div class="auth-footer">
+            Already have an account? <a href="{% url 'login' %}">Sign In</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

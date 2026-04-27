@@ -1,0 +1,285 @@
+{% extends 'fashion_app/base.html' %}
+{% block title %}Catalog – FashionAI{% endblock %}
+{% block extra_css %}
+.catalog-layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 2rem;
+    padding: 2rem 0 4rem;
+}
+.filters-panel {
+    background: var(--surface);
+    padding: 1.5rem;
+    height: fit-content;
+    position: sticky;
+    top: 80px;
+    box-shadow: var(--shadow);
+}
+.filters-panel h3 {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--light-gray);
+}
+.filter-group { margin-bottom: 1.25rem; }
+.filter-group label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 0.5rem;
+}
+.filter-group select,
+.filter-group input[type="text"],
+.filter-group input[type="number"] {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1.5px solid var(--light-gray);
+    background: var(--cream);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    color: var(--charcoal);
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+}
+.filter-group select:focus,
+.filter-group input:focus {
+    outline: none;
+    border-color: var(--black);
+}
+.price-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.sort-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+.sort-bar .result-count { font-size: 0.875rem; color: var(--gray); }
+.sort-bar select {
+    padding: 0.5rem 0.75rem;
+    border: 1.5px solid var(--light-gray);
+    background: var(--white);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+.active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+}
+.filter-chip {
+    background: var(--black);
+    color: var(--gold);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.6rem;
+}
+@media (max-width: 768px) {
+    .catalog-layout { grid-template-columns: 1fr; }
+    .filters-panel { position: static; }
+}
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="padding: 2rem 0 0;">
+        <p class="section-label">Browse & Discover</p>
+        <h1 class="section-title" style="margin-bottom:0;">Full Catalog</h1>
+    </div>
+
+    <div class="catalog-layout">
+
+        <!-- ── FILTERS SIDEBAR ── -->
+        <aside class="filters-panel">
+            <h3><i class="fas fa-sliders-h" style="color:var(--gold);margin-right:6px;"></i>Filters</h3>
+            <form method="get" id="filter-form">
+                <!-- Hidden sort to preserve across filter changes -->
+                <input type="hidden" name="sort" id="hidden-sort" value="{{ filters.sort|default:'popular' }}">
+
+                <div class="filter-group">
+                    <label>Search</label>
+                    <input type="text" name="q" placeholder="Search items, brands…" value="{{ filters.q }}">
+                </div>
+
+                <div class="filter-group">
+                    <label>Category</label>
+                    <select name="category" onchange="this.form.submit()">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.id }}"
+                            {% if filters.category == cat.id|stringformat:"s" %}selected{% endif %}>
+                            {{ cat.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Gender</label>
+                    <select name="gender" onchange="this.form.submit()">
+                        <option value="">All Genders</option>
+                        <option value="M" {% if filters.gender == "M" %}selected{% endif %}>Men</option>
+                        <option value="W" {% if filters.gender == "W" %}selected{% endif %}>Women</option>
+                        <option value="U" {% if filters.gender == "U" %}selected{% endif %}>Unisex</option>
+                        <option value="K" {% if filters.gender == "K" %}selected{% endif %}>Kids</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Season</label>
+                    <select name="season" onchange="this.form.submit()">
+                        <option value="">All Seasons</option>
+                        <option value="spring" {% if filters.season == "spring" %}selected{% endif %}>Spring</option>
+                        <option value="summer" {% if filters.season == "summer" %}selected{% endif %}>Summer</option>
+                        <option value="fall"   {% if filters.season == "fall"   %}selected{% endif %}>Fall / Autumn</option>
+                        <option value="winter" {% if filters.season == "winter" %}selected{% endif %}>Winter</option>
+                        <option value="all"    {% if filters.season == "all"    %}selected{% endif %}>All Seasons</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Occasion</label>
+                    <select name="occasion" onchange="this.form.submit()">
+                        <option value="">All Occasions</option>
+                        <option value="casual"  {% if filters.occasion == "casual"  %}selected{% endif %}>Casual</option>
+                        <option value="formal"  {% if filters.occasion == "formal"  %}selected{% endif %}>Formal</option>
+                        <option value="sports"  {% if filters.occasion == "sports"  %}selected{% endif %}>Sports</option>
+                        <option value="party"   {% if filters.occasion == "party"   %}selected{% endif %}>Party</option>
+                        <option value="work"    {% if filters.occasion == "work"    %}selected{% endif %}>Work</option>
+                        <option value="beach"   {% if filters.occasion == "beach"   %}selected{% endif %}>Beach</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Price Range (₹)</label>
+                    <div class="price-row">
+                        <input type="number" name="price_min" placeholder="Min" value="{{ filters.price_min }}" min="0">
+                        <input type="number" name="price_max" placeholder="Max" value="{{ filters.price_max }}" min="0">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;">
+                    <i class="fas fa-search"></i> Apply Filters
+                </button>
+                <a href="{% url 'catalog' %}" class="btn btn-outline btn-sm"
+                   style="width:100%;justify-content:center;margin-top:0.5rem;display:flex;">
+                    <i class="fas fa-times"></i> Clear All
+                </a>
+            </form>
+        </aside>
+
+        <!-- ── ITEMS MAIN ── -->
+        <main>
+            <!-- Active filter chips -->
+            {% if filters.q or filters.category or filters.gender or filters.season or filters.occasion or filters.price_min or filters.price_max %}
+            <div class="active-filters">
+                {% if filters.q %}<span class="filter-chip">🔍 "{{ filters.q }}"</span>{% endif %}
+                {% if filters.gender %}
+                    {% if filters.gender == "M" %}<span class="filter-chip">👔 Men</span>
+                    {% elif filters.gender == "W" %}<span class="filter-chip">👗 Women</span>
+                    {% elif filters.gender == "U" %}<span class="filter-chip">🧑 Unisex</span>{% endif %}
+                {% endif %}
+                {% if filters.season %}<span class="filter-chip">🍂 {{ filters.season|capfirst }}</span>{% endif %}
+                {% if filters.occasion %}<span class="filter-chip">✨ {{ filters.occasion|capfirst }}</span>{% endif %}
+                {% if filters.price_min %}<span class="filter-chip">₹ Min {{ filters.price_min }}</span>{% endif %}
+                {% if filters.price_max %}<span class="filter-chip">₹ Max {{ filters.price_max }}</span>{% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Sort bar -->
+            <div class="sort-bar">
+                <span class="result-count">
+                    <strong>{{ items|length }}</strong> items found
+                </span>
+                <select id="sort-select" onchange="applySort(this.value)">
+                    <option value="popular"   {% if filters.sort == "popular"   or not filters.sort %}selected{% endif %}>Most Popular</option>
+                    <option value="newest"    {% if filters.sort == "newest"    %}selected{% endif %}>Newest First</option>
+                    <option value="price_asc" {% if filters.sort == "price_asc" %}selected{% endif %}>Price: Low → High</option>
+                    <option value="price_desc"{% if filters.sort == "price_desc"%}selected{% endif %}>Price: High → Low</option>
+                    <option value="rating"    {% if filters.sort == "rating"    %}selected{% endif %}>Top Rated</option>
+                </select>
+            </div>
+
+            <!-- Items Grid -->
+            <div class="items-grid">
+                {% for item in items %}
+                <div class="item-card">
+                    <div class="img-wrap">
+                        <img
+                            src="{{ item.get_image_url }}"
+                            alt="{{ item.name }}"
+                            loading="lazy"
+                            onerror="this.onerror=null;this.src='https://placehold.co/400x500/1a1a1a/c9a96e?text={{ item.name|truncatechars:10|urlencode }}';"
+                        >
+                        <div class="card-actions">
+                            <button
+                                class="action-btn {% if item.id in wishlist_ids %}active{% endif %}"
+                                onclick="toggleWishlist({{ item.id }}, this)"
+                                title="{% if item.id in wishlist_ids %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                            <button class="action-btn" onclick="addToCart({{ item.id }})" title="Add to Cart">
+                                <i class="fas fa-shopping-bag"></i>
+                            </button>
+                            <button class="action-btn" onclick="toggleLike({{ item.id }}, this)" title="Like to improve AI picks">
+                                <i class="fas fa-thumbs-up"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <a href="{% url 'item_detail' item.id %}" class="item-name">{{ item.name }}</a>
+                        <div class="item-category">{{ item.category.name }} · {{ item.get_gender_display }}</div>
+                        <div class="item-price">₹{{ item.price }}</div>
+                        <div class="item-rating">
+                            {% for filled in item.get_star_range %}
+                                {% if filled %}★{% else %}☆{% endif %}
+                            {% endfor %}
+                            <span class="rating-count">({{ item.rating_count }})</span>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="grid-column:1/-1;text-align:center;padding:4rem 2rem;color:var(--gray);">
+                    <i class="fas fa-search" style="font-size:3rem;opacity:0.2;display:block;margin-bottom:1rem;"></i>
+                    <h3 style="font-family:var(--font-display);color:var(--black);margin-bottom:0.75rem;">No items found</h3>
+                    <p style="margin-bottom:1.5rem;">Too many filters applied at once. Try these:</p>
+                    <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;margin-bottom:2rem;">
+                        {% if filters.q %}
+                        <a href="{% url 'catalog' %}?q={{ filters.q }}" class="btn btn-outline btn-sm">Search only "{{ filters.q }}"</a>
+                        {% endif %}
+                        {% if filters.category %}
+                        <a href="{% url 'catalog' %}?category={{ filters.category }}" class="btn btn-outline btn-sm">Category only</a>
+                        {% endif %}
+                        {% if filters.gender %}
+                        <a href="{% url 'catalog' %}?gender={{ filters.gender }}" class="btn btn-outline btn-sm">Gender only</a>
+                        {% endif %}
+                    </div>
+                    <a href="{% url 'catalog' %}" class="btn btn-primary">Clear All Filters</a>
+                </div>
+                {% endfor %}
+            </div>
+        </main>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Sort changes preserve all other active filters
+function applySort(value) {
+    document.getElementById('hidden-sort').value = value;
+    document.getElementById('filter-form').submit();
+}
+</script>
+{% endblock %}

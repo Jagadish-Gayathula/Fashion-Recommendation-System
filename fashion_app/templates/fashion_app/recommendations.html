@@ -1,0 +1,137 @@
+{% extends 'fashion_app/base.html' %}
+{% block title %}AI Recommendations – FashionAI{% endblock %}
+{% block extra_css %}
+.rec-header {
+    background: var(--black);
+    color: var(--white);
+    padding: 4rem 2rem;
+    text-align: center;
+}
+.rec-header h1 { font-family: var(--font-display); font-size: 2.5rem; color: var(--gold); margin-bottom: 0.75rem; }
+.rec-header p { color: rgba(255,255,255,0.65); max-width: 560px; margin: 0 auto 1.5rem; font-size: 0.95rem; }
+.stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+}
+.stat-item { text-align: center; }
+.stat-num { font-family: var(--font-display); font-size: 2rem; color: var(--gold); }
+.stat-label { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-top: 0.25rem; }
+.algo-strip {
+    background: var(--charcoal);
+    color: rgba(255,255,255,0.7);
+    text-align: center;
+    padding: 0.75rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+}
+.algo-strip strong { color: var(--gold); }
+.score-label { font-size: 0.7rem; color: var(--gray); margin-top: 0.25rem; }
+{% endblock %}
+{% block content %}
+<div class="rec-header">
+    <p class="section-label">✦ Machine Learning ✦</p>
+    <h1>Your AI-Curated Picks</h1>
+    <p>Recommendations generated using Hybrid ML: Content-Based Filtering + Collaborative Filtering (SVD)</p>
+    <div class="stats-row">
+        <div class="stat-item">
+            <div class="stat-num">{{ liked_count }}</div>
+            <div class="stat-label">Items Liked</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-num">{{ viewed_count }}</div>
+            <div class="stat-label">Items Viewed</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-num">{{ categories_explored }}</div>
+            <div class="stat-label">Categories Explored</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-num">{{ recommendations|length }}</div>
+            <div class="stat-label">Recommendations</div>
+        </div>
+    </div>
+</div>
+
+<div class="algo-strip">
+    Algorithm: <strong>{{ algorithm }}</strong>
+    &nbsp;|&nbsp; <a href="{% url 'train_model' %}" style="color:var(--gold);text-decoration:none;"><i class="fas fa-sync-alt"></i> Retrain Model</a>
+</div>
+
+<div class="container">
+    <section>
+        {% if recommendations %}
+        <div class="items-grid">
+            {% for rec in recommendations %}
+            <div class="item-card">
+                <div class="img-wrap">
+                    <img src="{{ rec.item.get_image_url }}" alt="{{ rec.item.name }}" loading="lazy"
+                         onerror="this.src='https://via.placeholder.com/300x400/0a0a0a/c9a96e?text={{ rec.item.name|urlencode }}'">
+                    <div class="card-actions">
+                        <button class="action-btn" onclick="toggleWishlist({{ rec.item.id }}, this)" title="Wishlist"><i class="fas fa-heart"></i></button>
+                        <button class="action-btn" onclick="addToCart({{ rec.item.id }})" title="Add to Cart"><i class="fas fa-shopping-bag"></i></button>
+                        <button class="action-btn" onclick="toggleLike({{ rec.item.id }}, this)" title="Like"><i class="fas fa-thumbs-up"></i></button>
+                    </div>
+                    <div style="position:absolute;bottom:0.5rem;left:0.5rem;">
+                        <span class="ml-badge"><i class="fas fa-robot"></i> {{ rec.algorithm|title }}</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'item_detail' rec.item.id %}" class="item-name">{{ rec.item.name }}</a>
+                    <div class="item-category">{{ rec.item.category.name }}</div>
+                    <div class="item-price">₹{{ rec.item.price }}</div>
+                    <div class="item-rating">
+                        {% for filled in rec.item.get_star_range %}{% if filled %}★{% else %}☆{% endif %}{% endfor %}
+                    </div>
+                    <div class="score-label">
+                        ML Score: {{ rec.score|floatformat:3 }}
+                        <div class="score-bar"><div class="score-fill" style="width:{{ rec.score|floatformat:0 }}%"></div></div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align:center;padding:5rem 2rem;color:var(--gray);">
+            <i class="fas fa-robot" style="font-size:4rem;opacity:0.2;"></i>
+            <h2 style="font-family:var(--font-display);margin-top:1.5rem;color:var(--black);">Training Your AI</h2>
+            <p style="margin-top:1rem;">Like and view some items first so the ML engine can learn your style!</p>
+            <a href="{% url 'catalog' %}" class="btn btn-primary" style="margin-top:2rem;">Browse Catalog</a>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- ML EXPLAINER -->
+    <section style="background:var(--surface);padding:2.5rem;margin-bottom:3rem;">
+        <p class="section-label" style="text-align:center;">How Your Recommendations Are Generated</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.5rem;margin-top:2rem;">
+            <div style="padding:1.5rem;background:var(--cream);">
+                <div style="font-size:1.5rem;margin-bottom:0.75rem;">📐</div>
+                <strong>Content-Based (40%)</strong>
+                <p style="font-size:0.82rem;color:var(--gray);margin-top:0.5rem;line-height:1.7;">
+                    TF-IDF vectorizes item features (name, category, tags, color, occasion). 
+                    Cosine similarity finds items matching your liked items.
+                </p>
+            </div>
+            <div style="padding:1.5rem;background:var(--cream);">
+                <div style="font-size:1.5rem;margin-bottom:0.75rem;">👥</div>
+                <strong>Collaborative Filtering (40%)</strong>
+                <p style="font-size:0.82rem;color:var(--gray);margin-top:0.5rem;line-height:1.7;">
+                    SVD (Singular Value Decomposition) decomposes the user-item interaction 
+                    matrix to discover latent style factors.
+                </p>
+            </div>
+            <div style="padding:1.5rem;background:var(--cream);">
+                <div style="font-size:1.5rem;margin-bottom:0.75rem;">🔥</div>
+                <strong>Popularity Signal (20%)</strong>
+                <p style="font-size:0.82rem;color:var(--gray);margin-top:0.5rem;line-height:1.7;">
+                    Weighted interaction counts (purchases=5x, likes=3x, views=1x) 
+                    identify globally trending items.
+                </p>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

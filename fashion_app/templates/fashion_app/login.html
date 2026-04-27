@@ -1,0 +1,39 @@
+{% extends 'fashion_app/base.html' %}
+{% block title %}Login – FashionAI{% endblock %}
+{% block extra_css %}
+.auth-wrap { min-height: calc(100vh - 64px); display:flex; align-items:center; justify-content:center; padding: 2rem; }
+.auth-card { background: var(--surface); width: 100%; max-width: 440px; padding: 3rem; box-shadow: var(--shadow); }
+.auth-card h1 { font-family: var(--font-display); font-size: 2rem; margin-bottom: 0.5rem; }
+.auth-card p { color: var(--gray); font-size: 0.9rem; margin-bottom: 2rem; }
+.form-group { margin-bottom: 1.25rem; }
+.form-group label { display: block; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--charcoal); margin-bottom: 0.5rem; }
+.form-group input { width: 100%; padding: 0.875rem 1rem; border: 1.5px solid var(--light-gray); background: var(--cream); font-family: var(--font-body); font-size: 0.95rem; transition: border-color 0.2s; }
+.form-group input:focus { outline: none; border-color: var(--black); }
+.auth-footer { margin-top: 1.5rem; text-align: center; font-size: 0.875rem; color: var(--gray); }
+.auth-footer a { color: var(--black); font-weight: 600; }
+{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-card">
+        <p class="section-label">Welcome Back</p>
+        <h1>Sign In</h1>
+        <p>Access your personalized fashion feed</p>
+        {% if messages %}{% for m in messages %}<div class="message {{ m.tags }}" style="position:static;margin-bottom:1rem;max-width:100%;">{{ m }}</div>{% endfor %}{% endif %}
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" name="username" required autofocus placeholder="Enter username">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" required placeholder="Enter password">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Sign In <i class="fas fa-arrow-right"></i></button>
+        </form>
+        <div class="auth-footer">
+            <p>Demo: <strong>alice</strong> / <strong>demo1234</strong> &nbsp;|&nbsp; <a href="{% url 'register' %}">Create Account</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

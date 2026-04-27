@@ -1,0 +1,150 @@
+{% extends 'fashion_app/base.html' %}
+{% block title %}My Profile – FashionAI{% endblock %}
+{% block extra_css %}
+.profile-grid { display: grid; grid-template-columns: 300px 1fr; gap: 2rem; padding: 2.5rem 0; }
+.profile-sidebar { display: flex; flex-direction: column; gap: 1.5rem; }
+.card { background: var(--surface); padding: 1.75rem; box-shadow: var(--shadow); }
+.card h3 { font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--light-gray); }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; text-align: center; margin-bottom: 1.5rem; }
+.stat-box { background: var(--cream); padding: 1rem 0.5rem; }
+.stat-box .num { font-family: var(--font-display); font-size: 1.75rem; color: var(--black); }
+.stat-box .lbl { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray); margin-top: 0.25rem; }
+.form-group { margin-bottom: 1.25rem; }
+.form-group label { display:block; font-size:0.78rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--gray); margin-bottom:0.5rem; }
+.form-group select, .form-group input {
+    width:100%; padding:0.75rem 1rem; border:1.5px solid var(--light-gray);
+    background:var(--cream); font-family:var(--font-body); font-size:0.9rem;
+}
+.form-group select:focus, .form-group input:focus { outline:none; border-color:var(--black); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.interaction-item { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--light-gray); font-size: 0.875rem; }
+.interaction-item .itype { background: var(--cream); padding: 0.25rem 0.6rem; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.itype.like { background: #fff0f0; color: var(--danger); }
+.itype.purchase { background: #f0fff4; color: var(--success); }
+.itype.view { background: var(--cream); color: var(--gray); }
+.itype.wishlist { background: #fff8e1; color: #f39c12; }
+@media (max-width: 768px) { .profile-grid { grid-template-columns: 1fr; } }
+{% endblock %}
+{% block content %}
+<div class="container">
+    <div style="padding:2rem 0 0;">
+        <p class="section-label">Account</p>
+        <h1 class="section-title">My Profile</h1>
+    </div>
+
+    <div class="profile-grid">
+        <!-- SIDEBAR -->
+        <aside class="profile-sidebar">
+            <div class="card">
+                <div style="text-align:center;margin-bottom:1.25rem;">
+                    <div style="width:72px;height:72px;background:var(--black);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.75rem;color:var(--gold);">
+                        {{ user.username|first|upper }}
+                    </div>
+                    <h2 style="font-family:var(--font-display);font-size:1.3rem;">{{ user.username }}</h2>
+                    <p style="font-size:0.85rem;color:var(--gray);">{{ user.email }}</p>
+                </div>
+                <div style="background:var(--cream);padding:1rem;font-size:0.82rem;color:var(--gray);">
+                    <div><strong>Style:</strong> {{ profile.get_style_preference_display|default:'Not set' }}</div>
+                    <div style="margin-top:0.4rem;"><strong>Budget:</strong> ₹{{ profile.budget_min|floatformat:0 }} – ₹{{ profile.budget_max|floatformat:0 }}</div>
+                    <div style="margin-top:0.4rem;"><strong>Member since:</strong> {{ user.date_joined|date:"M Y" }}</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Activity Stats</h3>
+                <div class="stat-grid">
+                    <div class="stat-box">
+                        <div class="num">{{ liked_items }}</div>
+                        <div class="lbl">Liked</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="num">{{ viewed_items }}</div>
+                        <div class="lbl">Viewed</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="num">{{ purchased_items }}</div>
+                        <div class="lbl">Bought</div>
+                    </div>
+                </div>
+                <a href="{% url 'recommendations' %}" class="btn btn-gold btn-sm" style="width:100%;justify-content:center;">
+                    <i class="fas fa-robot"></i> Update AI Picks
+                </a>
+            </div>
+
+            <div class="card" style="background:var(--black);color:var(--white);">
+                <h3 style="color:var(--gold);border-color:rgba(255,255,255,0.1);">Quick Links</h3>
+                <div style="display:flex;flex-direction:column;gap:0.75rem;">
+                    <a href="{% url 'wishlist' %}" style="color:rgba(255,255,255,0.75);text-decoration:none;font-size:0.875rem;"><i class="fas fa-heart" style="color:var(--gold);width:20px;"></i> My Wishlist</a>
+                    <a href="{% url 'cart' %}" style="color:rgba(255,255,255,0.75);text-decoration:none;font-size:0.875rem;"><i class="fas fa-shopping-bag" style="color:var(--gold);width:20px;"></i> My Cart</a>
+                    <a href="{% url 'catalog' %}" style="color:rgba(255,255,255,0.75);text-decoration:none;font-size:0.875rem;"><i class="fas fa-th-large" style="color:var(--gold);width:20px;"></i> Browse Catalog</a>
+                    <a href="{% url 'train_model' %}" style="color:rgba(255,255,255,0.75);text-decoration:none;font-size:0.875rem;"><i class="fas fa-sync-alt" style="color:var(--gold);width:20px;"></i> Retrain ML Model</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <main>
+            <div class="card" style="margin-bottom:1.5rem;">
+                <h3>Edit Style Preferences</h3>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <select name="gender">
+                                <option value="">Prefer not to say</option>
+                                <option value="M" {% if profile.gender == 'M' %}selected{% endif %}>Male</option>
+                                <option value="F" {% if profile.gender == 'F' %}selected{% endif %}>Female</option>
+                                <option value="O" {% if profile.gender == 'O' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="number" name="age" value="{{ profile.age|default:'' }}" placeholder="Your age">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Style Preference</label>
+                        <select name="style_preference">
+                            <option value="">Select style</option>
+                            {% for val, label in profile.STYLE_CHOICES %}
+                            <option value="{{ val }}" {% if profile.style_preference == val %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Preferred Colors</label>
+                        <input type="text" name="preferred_colors" value="{{ profile.preferred_colors }}" placeholder="e.g. black, beige, navy">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Budget Min (₹)</label>
+                            <input type="number" name="budget_min" value="{{ profile.budget_min|floatformat:0 }}">
+                        </div>
+                        <div class="form-group">
+                            <label>Budget Max (₹)</label>
+                            <input type="number" name="budget_max" value="{{ profile.budget_max|floatformat:0 }}">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save & Retrain Recommendations</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Recent Activity</h3>
+                {% if interactions %}
+                    {% for inter in interactions %}
+                    <div class="interaction-item">
+                        <span class="itype {{ inter.interaction_type }}">{{ inter.get_interaction_type_display }}</span>
+                        <a href="{% url 'item_detail' inter.item.id %}" style="flex:1;color:var(--black);text-decoration:none;font-weight:500;">{{ inter.item.name }}</a>
+                        <span style="font-size:0.75rem;color:var(--gray);">{{ inter.timestamp|date:"d M" }}</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="color:var(--gray);font-size:0.9rem;">No activity yet. <a href="{% url 'catalog' %}">Start browsing!</a></p>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

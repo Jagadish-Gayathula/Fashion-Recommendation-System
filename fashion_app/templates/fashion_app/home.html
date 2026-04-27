@@ -1,0 +1,262 @@
+{% extends 'fashion_app/base.html' %}
+{% block title %}FashionAI – Discover Your Style{% endblock %}
+{% block extra_css %}
+.hero {
+    background: var(--black);
+    color: var(--white);
+    padding: 5rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+.hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 40px,
+        rgba(201,169,110,0.03) 40px,
+        rgba(201,169,110,0.03) 80px
+    );
+}
+.hero-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+}
+.hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+}
+.hero h1 em { color: var(--gold); font-style: normal; }
+.hero p {
+    color: rgba(255,255,255,0.65);
+    max-width: 560px;
+    margin: 0 auto 2.5rem;
+    font-size: 1.05rem;
+    line-height: 1.7;
+}
+.hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.ml-pills {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 3rem;
+    position: relative;
+}
+.pill {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(201,169,110,0.2);
+    color: rgba(255,255,255,0.6);
+    padding: 0.4rem 1rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.cats-row {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+}
+.cat-chip {
+    background: var(--surface);
+    border: 1.5px solid var(--light-gray);
+    color: var(--charcoal);
+    padding: 0.5rem 1.25rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+}
+.cat-chip:hover { background: var(--black); color: var(--gold); border-color: var(--black); }
+.personalized-banner {
+    background: linear-gradient(135deg, var(--black) 0%, #1a1a1a 100%);
+    color: var(--white);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+.personalized-banner h3 {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--gold);
+}
+.personalized-banner p { font-size: 0.85rem; color: rgba(255,255,255,0.65); margin-top: 0.25rem; }
+{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+    <p class="hero-label">✦ AI-Powered Fashion Discovery ✦</p>
+    <h1>Dress Smarter with<br><em>Machine Learning</em></h1>
+    <p>Our recommendation engine analyzes your style, preferences, and behavior to curate fashion just for you.</p>
+    <div class="hero-actions">
+        <a href="{% url 'catalog' %}" class="btn btn-gold">Explore Catalog</a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'recommendations' %}" class="btn btn-outline" style="color:white;border-color:rgba(255,255,255,0.3);">My AI Picks</a>
+        {% else %}
+        <a href="{% url 'register' %}" class="btn btn-outline" style="color:white;border-color:rgba(255,255,255,0.3);">Get Started</a>
+        {% endif %}
+    </div>
+    <div class="ml-pills">
+        <span class="pill">🤖 Collaborative Filtering</span>
+        <span class="pill">📐 Content-Based ML</span>
+        <span class="pill">🧩 SVD Matrix Factorization</span>
+        <span class="pill">📊 KMeans Clustering</span>
+        <span class="pill">🔀 Hybrid Recommender</span>
+    </div>
+</section>
+
+<!-- CATEGORIES -->
+<div class="container">
+    <section>
+        <p class="section-label">Shop by Category</p>
+        <div class="cats-row">
+            {% for cat in categories %}
+            <a href="{% url 'catalog' %}?category={{ cat.id }}" class="cat-chip">{{ cat.name }}</a>
+            {% endfor %}
+            <a href="{% url 'catalog' %}" class="cat-chip" style="background:var(--black);color:var(--gold);border-color:var(--black);">View All →</a>
+        </div>
+    </section>
+
+    <!-- AI RECOMMENDATIONS (if logged in) -->
+    {% if user.is_authenticated and recommendations %}
+    <section>
+        <div class="personalized-banner">
+            <div>
+                <h3>Your AI-Curated Picks</h3>
+                <p>Personalized via Hybrid ML for {{ user.username }}</p>
+            </div>
+            <a href="{% url 'recommendations' %}" class="btn btn-gold btn-sm">See All Picks</a>
+        </div>
+        <div class="items-grid">
+            {% for item in recommendations|slice:":8" %}
+            <div class="item-card">
+                <div class="img-wrap">
+                    <img src="{{ item.get_image_url }}" alt="{{ item.name }}" loading="lazy"
+                         onerror="this.src='https://via.placeholder.com/300x400/0a0a0a/c9a96e?text={{ item.name|urlencode }}'">
+                    <div class="card-actions">
+                        <button class="action-btn" onclick="toggleWishlist({{ item.id }}, this)" title="Wishlist"><i class="fas fa-heart"></i></button>
+                        <button class="action-btn" onclick="addToCart({{ item.id }})" title="Add to Cart"><i class="fas fa-shopping-bag"></i></button>
+                    </div>
+                    <div style="position:absolute;bottom:0.5rem;left:0.5rem;">
+                        <span class="ml-badge"><i class="fas fa-robot"></i> AI Pick</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'item_detail' item.id %}" class="item-name">{{ item.name }}</a>
+                    <div class="item-category">{{ item.category.name }}</div>
+                    <div class="item-price">₹{{ item.price }}</div>
+                    <div class="item-rating">
+                        {% for filled in item.get_star_range %}{% if filled %}★{% else %}☆{% endif %}{% endfor %}
+                        <span style="color:var(--gray);margin-left:4px;">({{ item.rating_count }})</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- POPULAR ITEMS -->
+    <section>
+        <p class="section-label">Trending Now</p>
+        <h2 class="section-title">Most Popular</h2>
+        <div class="items-grid">
+            {% for item in popular_items %}
+            <div class="item-card">
+                <div class="img-wrap">
+                    <img src="{{ item.get_image_url }}" alt="{{ item.name }}" loading="lazy"
+                         onerror="this.src='https://via.placeholder.com/300x400/0a0a0a/c9a96e?text={{ item.name|urlencode }}'">
+                    <div class="card-actions">
+                        <button class="action-btn" onclick="toggleWishlist({{ item.id }}, this)" title="Wishlist"><i class="fas fa-heart"></i></button>
+                        <button class="action-btn" onclick="addToCart({{ item.id }})" title="Cart"><i class="fas fa-shopping-bag"></i></button>
+                        <button class="action-btn" onclick="toggleLike({{ item.id }}, this)" title="Like"><i class="fas fa-thumbs-up"></i></button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'item_detail' item.id %}" class="item-name">{{ item.name }}</a>
+                    <div class="item-category">{{ item.category.name }}</div>
+                    <div class="item-price">₹{{ item.price }}</div>
+                    <div class="item-rating">
+                        {% for filled in item.get_star_range %}{% if filled %}★{% else %}☆{% endif %}{% endfor %}
+                        <span style="color:var(--gray);margin-left:4px;">({{ item.rating_count }})</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- NEW ARRIVALS -->
+    <section>
+        <p class="section-label">Just Dropped</p>
+        <h2 class="section-title">New Arrivals</h2>
+        <div class="items-grid">
+            {% for item in new_arrivals %}
+            <div class="item-card">
+                <div class="img-wrap">
+                    <img src="{{ item.get_image_url }}" alt="{{ item.name }}" loading="lazy"
+                         onerror="this.src='https://via.placeholder.com/300x400/f5f0ea/0a0a0a?text={{ item.name|urlencode }}'">
+                    <div class="card-actions">
+                        <button class="action-btn" onclick="toggleWishlist({{ item.id }}, this)" title="Wishlist"><i class="fas fa-heart"></i></button>
+                        <button class="action-btn" onclick="addToCart({{ item.id }})" title="Cart"><i class="fas fa-shopping-bag"></i></button>
+                    </div>
+                    <div style="position:absolute;top:0.5rem;left:0.5rem;">
+                        <span style="background:var(--gold);color:var(--black);font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:0.2rem 0.6rem;">NEW</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'item_detail' item.id %}" class="item-name">{{ item.name }}</a>
+                    <div class="item-category">{{ item.category.name }}</div>
+                    <div class="item-price">₹{{ item.price }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div style="text-align:center;margin-top:2.5rem;">
+            <a href="{% url 'catalog' %}" class="btn btn-primary">View Full Catalog</a>
+        </div>
+    </section>
+
+    <!-- ML INFO STRIP -->
+    <section style="background:var(--surface);padding:2.5rem;margin-bottom:2rem;">
+        <p class="section-label" style="text-align:center;">How the AI Works</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2rem;margin-top:1.5rem;">
+            <div style="text-align:center;">
+                <div style="font-size:2rem;margin-bottom:0.75rem;">📐</div>
+                <strong style="font-size:0.9rem;">Content-Based Filtering</strong>
+                <p style="font-size:0.8rem;color:var(--gray);margin-top:0.5rem;">TF-IDF vectorization + Cosine Similarity on item features</p>
+            </div>
+            <div style="text-align:center;">
+                <div style="font-size:2rem;margin-bottom:0.75rem;">👥</div>
+                <strong style="font-size:0.9rem;">Collaborative Filtering</strong>
+                <p style="font-size:0.8rem;color:var(--gray);margin-top:0.5rem;">SVD Matrix Factorization on user-item interaction matrix</p>
+            </div>
+            <div style="text-align:center;">
+                <div style="font-size:2rem;margin-bottom:0.75rem;">🔀</div>
+                <strong style="font-size:0.9rem;">Hybrid System</strong>
+                <p style="font-size:0.8rem;color:var(--gray);margin-top:0.5rem;">Weighted combination of all algorithms for best results</p>
+            </div>
+            <div style="text-align:center;">
+                <div style="font-size:2rem;margin-bottom:0.75rem;">📊</div>
+                <strong style="font-size:0.9rem;">User Clustering</strong>
+                <p style="font-size:0.8rem;color:var(--gray);margin-top:0.5rem;">KMeans segmentation to group similar style personas</p>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

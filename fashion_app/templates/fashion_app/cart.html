@@ -1,0 +1,71 @@
+{% extends 'fashion_app/base.html' %}
+{% block title %}Cart – FashionAI{% endblock %}
+{% block extra_css %}
+.cart-layout { display: grid; grid-template-columns: 1fr 340px; gap: 2rem; padding: 2.5rem 0; }
+.cart-item { display: grid; grid-template-columns: 100px 1fr auto; gap: 1.25rem; align-items: center; padding: 1.25rem; background: var(--surface); margin-bottom: 0.75rem; }
+.cart-item img { width: 100px; height: 130px; object-fit: cover; background: var(--light-gray); }
+.cart-item-name { font-weight: 600; margin-bottom: 0.25rem; }
+.cart-item-meta { font-size: 0.82rem; color: var(--gray); }
+.cart-item-price { font-size: 1.1rem; font-weight: 700; text-align: right; }
+.order-summary { background: var(--surface); padding: 1.75rem; height: fit-content; position: sticky; top: 80px; }
+.order-summary h3 { font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--light-gray); }
+.summary-row { display: flex; justify-content: space-between; margin-bottom: 0.75rem; font-size: 0.9rem; }
+.summary-total { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.1rem; padding-top: 0.75rem; border-top: 2px solid var(--black); margin-top: 0.5rem; }
+@media (max-width: 768px) { .cart-layout { grid-template-columns: 1fr; } .order-summary { position: static; } }
+{% endblock %}
+{% block content %}
+<div class="container">
+    <div style="padding:2rem 0 0;">
+        <p class="section-label">Shopping</p>
+        <h1 class="section-title">My Cart</h1>
+    </div>
+
+    {% if cart_items %}
+    <div class="cart-layout">
+        <div>
+            {% for ci in cart_items %}
+            <div class="cart-item">
+                <img src="{{ ci.item.get_image_url }}" alt="{{ ci.item.name }}"
+                     onerror="this.src='https://via.placeholder.com/100x130/e8e8e8/6b6b6b?text=Item'">
+                <div>
+                    <div class="cart-item-name">{{ ci.item.name }}</div>
+                    <div class="cart-item-meta">{{ ci.item.category.name }} · {{ ci.item.get_occasion_display }}</div>
+                    <div class="cart-item-meta" style="margin-top:0.5rem;">Qty: {{ ci.quantity }}</div>
+                </div>
+                <div class="cart-item-price">₹{{ ci.get_total }}</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="order-summary">
+            <h3>Order Summary</h3>
+            {% for ci in cart_items %}
+            <div class="summary-row">
+                <span>{{ ci.item.name|truncatechars:25 }} ×{{ ci.quantity }}</span>
+                <span>₹{{ ci.get_total }}</span>
+            </div>
+            {% endfor %}
+            <div class="summary-row"><span>Shipping</span><span style="color:var(--success);">FREE</span></div>
+            <div class="summary-total">
+                <span>Total</span>
+                <span>₹{{ total }}</span>
+            </div>
+            <button class="btn btn-gold" style="width:100%;justify-content:center;margin-top:1.5rem;">
+                <i class="fas fa-lock"></i> Checkout
+            </button>
+            <a href="{% url 'catalog' %}" class="btn btn-outline btn-sm" style="width:100%;justify-content:center;margin-top:0.75rem;">Continue Shopping</a>
+            <div class="ml-badge" style="margin-top:1.25rem;justify-content:center;">
+                <i class="fas fa-robot"></i> AI picks based on your cart
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:5rem 2rem;color:var(--gray);">
+        <i class="fas fa-shopping-bag" style="font-size:4rem;opacity:0.2;"></i>
+        <h2 style="font-family:var(--font-display);margin-top:1.5rem;color:var(--black);">Your Cart is Empty</h2>
+        <p style="margin-top:1rem;">Discover fashion curated by AI just for you.</p>
+        <a href="{% url 'catalog' %}" class="btn btn-primary" style="margin-top:2rem;">Shop Now</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
